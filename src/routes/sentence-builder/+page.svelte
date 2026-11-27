@@ -1,8 +1,9 @@
 <script>
-  import { onMount } from 'svelte';
-  import vocab from '$lib/data/vocab.json';
+  import vocabData from '$lib/data/vocab.json';
+  import whiteapeData from '$lib/data/whiteape.json';
+  import divinewaterData from '$lib/data/divinewater.json';
 
-  let topVocab = [];
+  let selectedFile = 'vocab';
   let sentence = [];
 
   let dragItem = null;
@@ -12,14 +13,19 @@
   // GitHub Pages repository base path
   const BASE_PATH = '/HanziDeck';
 
-  onMount(() => {
-    topVocab = vocab;
-  });
+  const datasets = {
+    vocab: vocabData,
+    whiteape: whiteapeData,
+    divinewater: divinewaterData
+  };
+
+  // Active dataset driven by dropdown ('vocab', 'whiteape', or 'divinewater')
+  $: topVocab = datasets[selectedFile] ?? vocabData;
 
   function getAudioUrl(src) {
     if (!src) return null;
 
-    // vocab.json contains paths like:
+    // JSON entries contain paths like:
     // /audio/天.mp3
     //
     // GitHub Pages needs:
@@ -29,15 +35,14 @@
 
   function loadPreset1() {
     const presetString =
-      '天上玄靈愛自生靈七思七召三現隨迎代予之形形隨物化應化而成熟急如律令';
+      '太上神水真炁流行陰陽合明神燭旁靈穢炁清浄殂落死名安静三尸久視長生與道合并';
 
-    const chars = presetString.split('');
+    const sourcePool = topVocab;
 
-    const matched = chars
-      .map(char => topVocab.find(v => v.hanzi === char))
+    sentence = presetString
+      .split('')
+      .map(char => sourcePool.find(v => v.hanzi === char))
       .filter(Boolean);
-
-    sentence = matched;
   }
 
   function handleDragStart(item, source, index = null) {
@@ -126,7 +131,24 @@
 
   <!-- TOP AREA -->
   <div class="bg-white p-6 rounded-xl shadow-md">
-    <h2 class="text-xl font-bold mb-4">Characters</h2>
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+      <h2 class="text-xl font-bold">Characters</h2>
+
+      <div class="flex items-center gap-2">
+        <label for="dataset-select" class="text-sm font-medium text-gray-700">
+          Select Dataset:
+        </label>
+        <select
+          id="dataset-select"
+          bind:value={selectedFile}
+          class="p-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800 bg-white"
+        >
+          <option value="vocab">vocab.json</option>
+          <option value="whiteape">whiteape.json</option>
+          <option value="divinewater">divinewater.json</option>
+        </select>
+      </div>
+    </div>
 
     <div class="flex flex-wrap gap-3">
       {#each topVocab as item}

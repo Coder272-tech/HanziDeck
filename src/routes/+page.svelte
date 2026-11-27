@@ -3,9 +3,10 @@
   import { afterUpdate } from 'svelte';
   import vocabData from '$lib/data/vocab.json';
   import whiteapeData from '$lib/data/whiteape.json';
+  import divinewaterData from '$lib/data/divinewater.json';
   import { base } from '$app/paths';
 
-  // Dataset selection state ('vocab' or 'whiteape')
+  // Dataset selection state ('vocab', 'whiteape', or 'divinewater')
   let selectedFile = 'vocab';
 
   let currentIndex = 0;
@@ -16,8 +17,14 @@
   let shuffledVocab = [];
   let audio;
 
+  const datasets = {
+    vocab: vocabData,
+    whiteape: whiteapeData,
+    divinewater: divinewaterData
+  };
+
   // Computed active dataset based on dropdown choice
-  $: activeVocab = selectedFile === 'vocab' ? vocabData : whiteapeData;
+  $: activeVocab = datasets[selectedFile] ?? vocabData;
   $: TOTAL_QUESTIONS = shuffledVocab.length;
 
   function shuffle(array) {
@@ -86,7 +93,7 @@
     feedback = '';
     questionStage = 1;
     currentIndex++;
-    
+
     if (currentIndex >= shuffledVocab.length) {
       alert(`You got ${right} right and ${wrong} wrong out of ${shuffledVocab.length}!`);
       resetGame();
@@ -124,17 +131,18 @@
 
 <div class="min-h-screen flex flex-col items-center justify-center bg-gray-100 p-4">
   <div class="bg-white p-8 rounded-xl shadow-md w-full max-w-md text-center">
-    
+
     <!-- Dataset Selector Dropdown -->
     <div class="mb-6">
       <label for="dataset-select" class="block text-sm font-medium text-gray-700 mb-1">Select Dataset:</label>
-      <select 
-        id="dataset-select" 
-        bind:value={selectedFile} 
+      <select
+        id="dataset-select"
+        bind:value={selectedFile}
         class="w-full p-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800 bg-white"
       >
         <option value="vocab">vocab.json</option>
         <option value="whiteape">whiteape.json</option>
+        <option value="divinewater">divinewater.json</option>
       </select>
     </div>
 
@@ -153,7 +161,7 @@
 
       <div class="grid grid-cols-2 gap-4">
         {#each options as opt}
-          <button 
+          <button
             class="bg-blue-200 hover:bg-blue-300 p-4 rounded text-lg font-medium transition"
             on:click={() => selectOption(opt)}>
             {opt}
@@ -167,7 +175,7 @@
     {#if feedback}
       <div class="mt-4 text-3xl">{feedback}</div>
     {/if}
-    
+
     <div class="mt-6 text-gray-700">
       Progress: {currentIndex + 1}/{TOTAL_QUESTIONS} | ✅ {right} | ❌ {wrong}
     </div>
